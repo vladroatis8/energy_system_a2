@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  monitoring-db:
+    image: postgres:15
+    container_name: monitoring-db
+    environment:
+      POSTGRES_DB: monitoring_db
+      POSTGRES_USER: monitoring
+      POSTGRES_PASSWORD: monitoring
+    ports:
+      - "5433:5432"
+    volumes:
+      - monitoring_data:/var/lib/postgresql/data
+
+  monitoring-service:
+    build:
+      context: ./monitoring-service
+      dockerfile: Dockerfile
+    container_name: monitoring-service
+    depends_on:
+      - monitoring-db
+      - rabbitmq
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://monitoring-db:5432/monitoring_db
+      SPRING_DATASOURCE_USERNAME: monitoring
+      SPRING_DATASOURCE_PASSWORD: monitoring
+      SPRING_RABBITMQ_HOST: rabbitmq
+
+volumes:
+  monitoring_data:
