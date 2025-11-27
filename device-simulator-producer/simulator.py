@@ -1,17 +1,21 @@
 import pika
 import json
 import time
-import uuid
+import sys
+import os
 from datetime import datetime
 
-# CONFIG -----------------------------------------------------
-RABBIT_HOST = "localhost"
-QUEUE_NAME = "device_measurements_queue"
+if not os.path.exists("config.json"):
+    print("Config file not found.")
+    sys.exit(1)
 
-# Folosim un device_id fix
-DEVICE_ID = str(uuid.uuid4())
-INTERVAL_SECONDS = 20  # pune 600 pt 10 minute reale
-# ------------------------------------------------------------
+with open("config.json", 'r') as f:
+    config = json.load(f)
+
+RABBIT_HOST = config.get("rabbit_host", "localhost")
+QUEUE_NAME = config.get("queue_name", "device_measurements_queue")
+DEVICE_ID = config.get("device_id")
+INTERVAL_SECONDS = config.get("interval_seconds", 10)
 
 def send_measurement(channel):
     timestamp = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
