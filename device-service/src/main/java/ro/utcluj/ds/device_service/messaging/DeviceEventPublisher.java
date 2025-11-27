@@ -2,7 +2,12 @@ package ro.utcluj.ds.device_service.messaging;
 
 import org.springframework.amqp.core.AmqpTemplate;
 import org.springframework.stereotype.Service;
-import static ro.utcluj.ds.device_service.config.RabbitConfig.SYNC_QUEUE;
+
+import ro.utcluj.ds.device_service.config.RabbitConfig;
+
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class DeviceEventPublisher {
@@ -14,12 +19,20 @@ public class DeviceEventPublisher {
     }
 
     public void publishDeviceCreated(DeviceCreatedEvent event) {
-        amqpTemplate.convertAndSend(SYNC_QUEUE, event);
-        System.out.println("📤 Publicat eveniment CREATED pentru device ID: " + event.getId());
-    }
+    Map<String, Object> msg = new HashMap<>();
+    msg.put("eventType", "CREATED");
+    msg.put("id", event.getId());
+    msg.put("name", event.getName());
+    msg.put("maxConsumption", event.getMaxConsumption());
+
+    amqpTemplate.convertAndSend(RabbitConfig.SYNC_QUEUE, msg);
+}
 
     public void publishDeviceDeleted(DeviceDeletedEvent event) {
-        amqpTemplate.convertAndSend(SYNC_QUEUE, event);
-        System.out.println("📤 Publicat eveniment DELETED pentru device ID: " + event.getId());
-    }
+    Map<String, Object> msg = new HashMap<>();
+    msg.put("eventType", "DELETED");
+    msg.put("id", event.getId());
+
+    amqpTemplate.convertAndSend(RabbitConfig.SYNC_QUEUE, msg);
+}
 }

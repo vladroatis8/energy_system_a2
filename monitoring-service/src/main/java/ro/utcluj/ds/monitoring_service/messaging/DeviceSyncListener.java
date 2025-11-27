@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ro.utcluj.ds.monitoring_service.model.DeviceEntity;
 import ro.utcluj.ds.monitoring_service.repo.DeviceRepository;
 import ro.utcluj.ds.monitoring_service.config.RabbitConfig;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 
 import java.util.Map;
 
@@ -19,6 +20,7 @@ public class DeviceSyncListener {
     public DeviceSyncListener(DeviceRepository deviceRepository) {
         this.deviceRepository = deviceRepository;
         this.objectMapper = new ObjectMapper();
+        this.objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
     }
 
     @RabbitListener(queues = RabbitConfig.SYNC_QUEUE)
